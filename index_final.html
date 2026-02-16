@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-Map Solver - Interactive Karnaugh Map Tool</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="container">
+                <div class="header-content">
+                    <div class="header-left">
+                        <h1>K-Map Solver</h1>
+                        <p class="subtitle">Interactive Karnaugh Map Simplification Tool</p>
+                    </div>
+                    <div class="header-right">
+                        <button id="home-btn" class="btn btn--outline home-btn hidden" onclick="showWelcomeScreen()">← Home</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+
+                <!-- Welcome Screen -->
+                <div id="welcome-screen" class="welcome-screen">
+                    <div class="welcome-content">
+                        <h2>Welcome to K-Map Solver</h2>
+                        <p>Simplify Boolean functions using interactive Karnaugh Maps with automatic grouping, step-by-step explanations, and HDL code generation.</p>
+
+                        <div class="feature-grid">
+                            <div class="feature-card">
+                                <h3>🎯 Interactive K-Maps</h3>
+                                <p>Click cells to toggle values, automatic Gray code ordering, visual group highlighting</p>
+                            </div>
+                            <div class="feature-card">
+                                <h3>🤖 Smart Grouping</h3>
+                                <p>Automatic prime implicant detection, optimal group selection, wrap-around support</p>
+                            </div>
+                            <div class="feature-card">
+                                <h3>📚 Learn & Practice</h3>
+                                <p>Step-by-step tutorials, practice exercises, educational hints and tips</p>
+                            </div>
+                            <div class="feature-card">
+                                <h3>💻 HDL Export</h3>
+                                <p>Generate Verilog and VHDL code with testbenches, ready for synthesis</p>
+                            </div>
+                            <div class="feature-card">
+                                <h3>🔢 Up to 6 Variables</h3>
+                                <p>Support for 2-6 variable K-maps with advanced visualization techniques</p>
+                            </div>
+                            <div class="feature-card">
+                                <h3>⚡ Advanced Algorithm</h3>
+                                <p>Enhanced grouping algorithm that prioritizes larger groups for optimal minimization</p>
+                            </div>
+                        </div>
+
+                        <div class="welcome-actions">
+                            <button class="btn btn--primary btn--large" onclick="startNewKMap()">Start New K-Map</button>
+                            <button class="btn btn--outline btn--large" onclick="showPracticeMode()">Practice Exercises</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Application -->
+                <div id="main-app" class="main-app hidden">
+                    <div class="app-grid">
+                        <!-- Controls Section -->
+                        <div class="controls-section">
+                            <div class="control-panel card">
+                                <div class="card__header">
+                                    <h3>Configuration</h3>
+                                </div>
+                                <div class="card__body">
+                                    <!-- Variable Configuration -->
+                                    <div class="form-group">
+                                        <label for="num-variables" class="form-label">Number of Variables</label>
+                                        <select id="num-variables" class="form-control" onchange="updateVariableCount()">
+                                            <option value="2">2 Variables</option>
+                                            <option value="3">3 Variables</option>
+                                            <option value="4" selected>4 Variables</option>
+                                            <option value="5">5 Variables</option>
+                                            <option value="6">6 Variables</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Variable Names -->
+                                    <div class="form-group">
+                                        <label class="form-label">Variable Names</label>
+                                        <div id="variable-names" class="variable-inputs">
+                                            <!-- Populated by JavaScript -->
+                                        </div>
+                                    </div>
+
+                                    <!-- Actions -->
+                                    <div class="form-group">
+                                        <div class="button-group">
+                                            <button class="btn btn--primary" onclick="solveKMap()">Find Groups</button>
+                                            <button class="btn btn--outline" onclick="clearKMap()">Clear</button>
+                                            <button class="btn btn--outline" onclick="toggleManualMode()">Manual Mode</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Input Methods -->
+                            <div class="input-section card">
+                                <div class="card__header">
+                                    <h3>Input Methods</h3>
+                                    <div class="tab-buttons">
+                                        <button class="tab-btn active" onclick="setInputMethod('grid')">K-Map Grid</button>
+                                        <button class="tab-btn" onclick="setInputMethod('minterms')">Minterms</button>
+                                        <button class="tab-btn" onclick="setInputMethod('truth-table')">Truth Table</button>
+                                    </div>
+                                </div>
+                                <div class="card__body">
+                                    <!-- Minterm Input -->
+                                    <div id="input-minterms" class="input-panel">
+                                        <div class="form-group">
+                                            <label for="minterms-input" class="form-label">Minterms (comma-separated)</label>
+                                            <input type="text" id="minterms-input" class="form-control" placeholder="0,1,3,7">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="dontcares-input" class="form-label">Don't Cares (optional)</label>
+                                            <input type="text" id="dontcares-input" class="form-control" placeholder="2,6">
+                                        </div>
+                                        <button class="btn btn--primary" onclick="inputMinterms()">Apply</button>
+                                    </div>
+
+                                    <!-- Truth Table Input -->
+                                    <div id="input-truth-table" class="input-panel">
+                                        <div id="truth-table-container">
+                                            <!-- Generated by JavaScript -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- K-Map Display -->
+                        <div class="kmap-section">
+                            <div class="kmap-container card">
+                                <div class="card__header">
+                                    <h3>Karnaugh Map</h3>
+                                </div>
+                                <div class="card__body">
+                                    <div id="kmap-grid">
+                                        <!-- Generated by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Results Section -->
+                        <div class="results-section">
+                            <!-- Solution -->
+                            <div id="solution-section" class="solution-container card hidden">
+                                <div class="card__header">
+                                    <h3>Simplified Expression</h3>
+                                </div>
+                                <div class="card__body">
+                                    <div class="expression-output">
+                                        <div class="expression-type">
+                                            <label>Sum of Products (SOP):</label>
+                                            <div id="expression-sop" class="expression-text">-</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="hdl-generation">
+                                        <h4>Generate HDL Code</h4>
+                                        <div class="button-group">
+                                            <button class="btn btn--outline" onclick="generateVerilog()">Generate Verilog</button>
+                                            <button class="btn btn--outline" onclick="generateVHDL()">Generate VHDL</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Steps -->
+                            <div class="steps-container card">
+                                <div class="card__header">
+                                    <h3>Step-by-Step Solution</h3>
+                                </div>
+                                <div class="card__body">
+                                    <div id="steps-content">
+                                        Solve the K-map to see step-by-step explanation
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Practice Mode -->
+                <div id="practice-mode" class="practice-mode hidden">
+                    <div class="practice-header">
+                        <h2>Practice Exercises</h2>
+                        <p>Master K-map techniques with guided exercises</p>
+                    </div>
+
+                    <div class="difficulty-tabs">
+                        <button class="tab-btn active" onclick="showExercises('Beginner')">Beginner</button>
+                        <button class="tab-btn" onclick="showExercises('Intermediate')">Intermediate</button>
+                        <button class="tab-btn" onclick="showExercises('Advanced')">Advanced</button>
+                        <button class="tab-btn" onclick="showExercises('Expert')">Expert</button>
+                    </div>
+
+                    <div id="exercise-list" class="exercise-list">
+                        <!-- Populated by JavaScript -->
+                    </div>
+
+                    <div id="exercise-info" class="exercise-info card hidden">
+                        <!-- Current exercise information -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- HDL Output Modal -->
+        <div id="hdl-output" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Generated HDL Code</h3>
+                    <button class="btn btn--text" onclick="document.getElementById('hdl-output').classList.add('hidden')">×</button>
+                </div>
+                <div class="modal-body">
+                    <textarea id="hdl-code" class="hdl-code-area" readonly></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn--primary" onclick="navigator.clipboard.writeText(document.getElementById('hdl-code').value)">Copy to Clipboard</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

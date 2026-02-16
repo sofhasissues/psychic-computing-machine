@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-Map Solver & Hamming Code Analyzer - Ultimate Boolean & Error Correction Tool</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>K-Map Solver & Hamming Code Analyzer</h1>
+            <p class="subtitle">Interactive tools for Boolean function minimization and error correction analysis</p>
+        </header>
+
+        <!-- Mode Toggle -->
+        <div class="mode-toggle-section">
+            <div class="card">
+                <div class="card__body">
+                    <div class="mode-toggle-container">
+                        <button id="kmapMode" class="btn btn--primary mode-btn">K-Map Analysis</button>
+                        <button id="hammingMode" class="btn btn--secondary mode-btn">Hamming Code Analysis</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- K-Map Mode (Existing) -->
+        <div id="kmapModeSection" class="mode-section active">
+            <!-- Main Controls -->
+            <div class="controls-section">
+                <div class="card">
+                    <div class="card__body">
+                        <div class="control-grid">
+                            <!-- Variable Selection -->
+                            <div class="form-group">
+                                <label for="numVariables" class="form-label">Number of Variables:</label>
+                                <select id="numVariables" class="form-control">
+                                    <option value="2">2 Variables</option>
+                                    <option value="3">3 Variables</option>
+                                    <option value="4" selected>4 Variables</option>
+                                    <option value="5">5 Variables</option>
+                                    <option value="6">6 Variables</option>
+                                </select>
+                            </div>
+
+                            <!-- Variable Names -->
+                            <div class="form-group">
+                                <label class="form-label">Variable Names:</label>
+                                <div id="variableNames" class="variable-inputs">
+                                    <input type="text" class="form-control var-input" value="A" maxlength="1">
+                                    <input type="text" class="form-control var-input" value="B" maxlength="1">
+                                    <input type="text" class="form-control var-input" value="C" maxlength="1">
+                                    <input type="text" class="form-control var-input" value="D" maxlength="1">
+                                    <input type="text" class="form-control var-input" value="E" maxlength="1">
+                                    <input type="text" class="form-control var-input" value="F" maxlength="1">
+                                </div>
+                            </div>
+
+                            <!-- Input Method -->
+                            <div class="form-group">
+                                <label class="form-label">Input Method:</label>
+                                <div class="input-method-buttons">
+                                    <button id="kmapInput" class="btn btn--primary">K-Map Grid</button>
+                                    <button id="mintermInput" class="btn btn--secondary">Minterm List</button>
+                                    <button id="truthTableInput" class="btn btn--secondary">Truth Table</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Sections -->
+            <div class="input-sections">
+                <!-- K-Map Input -->
+                <div id="kmapInputSection" class="card input-section active">
+                    <div class="card__header">
+                        <h3>Interactive K-Map</h3>
+                        <p class="instruction-text">Click cells to toggle values (0 → 1 → X → 0)</p>
+                    </div>
+                    <div class="card__body">
+                        <div class="kmap-container">
+                            <div id="kmapTable" class="kmap-table"></div>
+                            <div class="kmap-legend">
+                                <div class="legend-item">
+                                    <div class="legend-color legend-0"></div>
+                                    <span>0</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color legend-1"></div>
+                                    <span>1</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color legend-x"></div>
+                                    <span>X (Don't Care)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Minterm Input -->
+                <div id="mintermInputSection" class="card input-section">
+                    <div class="card__header">
+                        <h3>Minterm List Input</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="form-group">
+                            <label for="mintermList" class="form-label">Minterms (comma-separated):</label>
+                            <input type="text" id="mintermList" class="form-control" placeholder="e.g., 1,3,5,7,8,9,10,11,12,13,14,15">
+                        </div>
+                        <div class="form-group">
+                            <label for="dontCareList" class="form-label">Don't Cares (optional):</label>
+                            <input type="text" id="dontCareList" class="form-control" placeholder="e.g., 0,2,4">
+                        </div>
+                        <button id="applyMinterms" class="btn btn--primary">Apply to K-Map</button>
+                    </div>
+                </div>
+
+                <!-- Truth Table Input -->
+                <div id="truthTableInputSection" class="card input-section">
+                    <div class="card__header">
+                        <h3>Truth Table Input</h3>
+                    </div>
+                    <div class="card__body">
+                        <div id="truthTable" class="truth-table"></div>
+                        <button id="applyTruthTable" class="btn btn--primary">Apply to K-Map</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Section -->
+            <div class="analysis-section">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Analysis Results</h3>
+                        <div class="analysis-stats" id="analysisStats"></div>
+                    </div>
+                    <div class="card__body">
+                        <div id="resultsContainer">
+                            <div class="result-placeholder">
+                                <p>Configure your K-Map above and click "Solve" to see the minimized expression.</p>
+                            </div>
+                        </div>
+                        <button id="solveBtn" class="btn btn--primary btn--full-width">Solve K-Map</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Practice Exercises -->
+            <div class="practice-section">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Practice Exercises</h3>
+                        <p>Test your understanding with these examples</p>
+                    </div>
+                    <div class="card__body">
+                        <div id="exerciseList" class="exercise-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step-by-Step Explanation -->
+            <div id="stepByStepSection" class="card explanation-section" style="display: none;">
+                <div class="card__header">
+                    <h3>Step-by-Step Explanation</h3>
+                </div>
+                <div class="card__body">
+                    <div id="stepByStepContent"></div>
+                </div>
+            </div>
+
+            <!-- HDL Code Generation -->
+            <div id="hdlSection" class="card hdl-section" style="display: none;">
+                <div class="card__header">
+                    <h3>HDL Code Generation</h3>
+                </div>
+                <div class="card__body">
+                    <div class="hdl-buttons">
+                        <button id="generateVerilog" class="btn btn--secondary">Generate Verilog</button>
+                        <button id="generateVHDL" class="btn btn--secondary">Generate VHDL</button>
+                    </div>
+                    <div id="hdlCodeContainer"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hamming Code Mode (New) -->
+        <div id="hammingModeSection" class="mode-section">
+            <!-- Hamming Mode Controls -->
+            <div class="controls-section">
+                <div class="card">
+                    <div class="card__body">
+                        <div class="hamming-control-grid">
+                            <div class="form-group">
+                                <label class="form-label">Analysis Mode:</label>
+                                <div class="hamming-mode-buttons">
+                                    <button id="hammingGenerate" class="btn btn--primary">Generate Code</button>
+                                    <button id="hammingCheck" class="btn btn--secondary">Check/Correct</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="parityType" class="form-label">Parity Type:</label>
+                                <select id="parityType" class="form-control">
+                                    <option value="odd">Standard (Odd Parity)</option>
+                                    <option value="even">Extended (Even Parity)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hamming Code Generator -->
+            <div id="hammingGenerateSection" class="hamming-section active">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Hamming Code Generator</h3>
+                        <p class="instruction-text">Enter your data word to generate the Hamming code with detailed analysis</p>
+                    </div>
+                    <div class="card__body">
+                        <div class="form-group">
+                            <label for="dataWordInput" class="form-label">Data Word (binary):</label>
+                            <input type="text" id="dataWordInput" class="form-control" placeholder="e.g., 1011" maxlength="20">
+                        </div>
+                        <button id="generateHammingBtn" class="btn btn--primary">Generate Hamming Code</button>
+                        
+                        <!-- Results Section -->
+                        <div id="hammingGenerateResults" class="hamming-results" style="display: none;">
+                            <div class="bit-positioning-section">
+                                <h4>Bit Positioning Format</h4>
+                                <div id="bitPositioningDisplay" class="bit-positioning-display"></div>
+                            </div>
+                            
+                            <div class="coverage-table-section">
+                                <h4>Parity Coverage Table</h4>
+                                <div id="coverageTableDisplay" class="coverage-table-display"></div>
+                            </div>
+                            
+                            <div class="parity-calculations-section">
+                                <h4>Parity Calculations</h4>
+                                <div id="parityCalculationsDisplay" class="parity-calculations-display"></div>
+                            </div>
+                            
+                            <div class="final-code-section">
+                                <h4>Final Hamming Code</h4>
+                                <div id="finalCodeDisplay" class="final-code-display"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hamming Code Checker -->
+            <div id="hammingCheckSection" class="hamming-section">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Hamming Code Error Checker</h3>
+                        <p class="instruction-text">Enter received code word for error detection and correction analysis</p>
+                    </div>
+                    <div class="card__body">
+                        <div class="form-group">
+                            <label for="receivedCodeInput" class="form-label">Received Code Word (binary):</label>
+                            <input type="text" id="receivedCodeInput" class="form-control" placeholder="e.g., 1100101" maxlength="25">
+                        </div>
+                        <button id="checkHammingBtn" class="btn btn--primary">Analyze Code</button>
+                        
+                        <!-- Results Section -->
+                        <div id="hammingCheckResults" class="hamming-results" style="display: none;">
+                            <div class="bit-analysis-section">
+                                <h4>Bit Position Analysis</h4>
+                                <div id="bitAnalysisDisplay" class="bit-analysis-display"></div>
+                            </div>
+                            
+                            <div class="syndrome-calculations-section">
+                                <h4>Syndrome Calculations</h4>
+                                <div id="syndromeCalculationsDisplay" class="syndrome-calculations-display"></div>
+                            </div>
+                            
+                            <div class="error-analysis-section">
+                                <h4>Error Analysis & Correction</h4>
+                                <div id="errorAnalysisDisplay" class="error-analysis-display"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Educational Reference -->
+            <div class="hamming-reference-section">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>📚 Hamming Code Reference</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="reference-grid">
+                            <div class="reference-item">
+                                <h5>Parity Bit Positions</h5>
+                                <p>Parity bits are placed at positions that are powers of 2: <strong>1, 2, 4, 8, 16...</strong></p>
+                            </div>
+                            <div class="reference-item">
+                                <h5>Coverage Pattern</h5>
+                                <p>Each parity bit covers positions with that bit set in binary representation</p>
+                            </div>
+                            <div class="reference-item">
+                                <h5>Error Detection</h5>
+                                <p>Syndrome value indicates error position (0 = no error)</p>
+                            </div>
+                            <div class="reference-item">
+                                <h5>Standard vs Extended</h5>
+                                <p>Standard uses odd parity, Extended adds overall parity bit</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
